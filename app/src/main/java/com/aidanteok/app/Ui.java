@@ -1,26 +1,53 @@
 package com.aidanteok.app;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-/** 화면을 코드로 만들 때 쓰는 작은 도우미들. */
+/**
+ * 디자인 원칙: 사람 쪽(내 말풍선, 버튼, 글자)은 잉크 한 색, AI 쪽만 각자의 색을 가져요.
+ * 그래서 화면에서 색이 보이면 그건 항상 "어느 AI인지"를 뜻해요.
+ */
 final class Ui {
-    static final int BG = 0xFF101413;
-    static final int SURFACE = 0xFF1A201E;
-    static final int SURFACE_2 = 0xFF242C29;
-    static final int LINE = 0xFF2E3833;
-    static final int TEXT = 0xFFE9EEEB;
-    static final int MUTED = 0xFF8D9A94;
-    static final int ACCENT = 0xFF3DDC97;
-    static final int ACCENT_DARK = 0xFF0E3B29;
-    static final int DANGER = 0xFFFF6B6B;
+    static final int FOG = 0xFFECEFF3;      // 바탕
+    static final int PAPER = 0xFFFFFFFF;    // 말풍선, 카드
+    static final int INK = 0xFF18202C;      // 글자, 내 말풍선, 주 버튼
+    static final int SLATE = 0xFF677285;    // 보조 글자
+    static final int RULE = 0xFFD9DEE6;     // 구분선
+    static final int FIELD = 0xFFF3F5F8;    // 입력칸
+    static final int DANGER = 0xFFC83C3C;
+
+    private static Typeface regular, semibold, bold;
 
     private Ui() { }
+
+    static void loadFonts(Context c) {
+        if (regular != null) return;
+        try {
+            regular = c.getResources().getFont(R.font.pretendard_regular);
+            semibold = c.getResources().getFont(R.font.pretendard_semibold);
+            bold = c.getResources().getFont(R.font.pretendard_bold);
+        } catch (Exception e) {
+            regular = Typeface.DEFAULT;
+            semibold = Typeface.DEFAULT_BOLD;
+            bold = Typeface.DEFAULT_BOLD;
+        }
+    }
+
+    static final int W_REGULAR = 0, W_SEMI = 1, W_BOLD = 2;
+
+    static Typeface face(int weight) {
+        if (weight == W_BOLD) return bold;
+        if (weight == W_SEMI) return semibold;
+        return regular;
+    }
 
     static int dp(Context c, float v) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
@@ -40,42 +67,82 @@ final class Ui {
         return d;
     }
 
-    static TextView text(Context c, String s, float sp, int color, boolean bold) {
+    /** 말풍선: 말한 쪽 위 모서리만 작게 깎아요. */
+    static GradientDrawable bubble(Context c, int fill, int stroke, boolean mine) {
+        float big = dp(c, 18), small = dp(c, 5);
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        if (stroke != 0) d.setStroke(dp(c, 1), stroke);
+        // 순서: 왼위, 오위, 오아래, 왼아래 (각각 x, y)
+        d.setCornerRadii(mine
+                ? new float[]{big, big, small, small, big, big, big, big}
+                : new float[]{small, small, big, big, big, big, big, big});
+        return d;
+    }
+
+    static TextView text(Context c, String s, float sp, int color, int weight) {
         TextView t = new TextView(c);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setLineSpacing(0, 1.15f);
+        t.setTypeface(face(weight));
+        t.setLineSpacing(0, 1.2f);
+        t.setIncludeFontPadding(false);
         return t;
     }
 
-    static Button button(Context c, String s, int fill, int textColor) {
+    static void pressable(View v, int fill, int stroke, float radiusDp) {
+        GradientDrawable base = stroke == 0 ? round(v.getContext(), fill, radiusDp)
+                : outline(v.getContext(), fill, stroke, radiusDp);
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000), base, null));
+    }
+
+    /** 주 버튼: 잉크로 채움. */
+    static Button primary(Context c, String s) {
+        Button b = baseButton(c, s, PAPER);
+        pressable(b, INK, 0, 12);
+        return b;
+    }
+
+    /** 보조 버튼: 테두리만. */
+    static Button secondary(Context c, String s) {
+        Button b = baseButton(c, s, INK);
+        pressable(b, PAPER, RULE, 12);
+        return b;
+    }
+
+    /** 글자만 있는 버튼. */
+    static Button quiet(Context c, String s, int color) {
+        Button b = baseButton(c, s, color);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22000000), null,
+                round(c, 0xFF000000, 10)));
+        b.setPadding(dp(c, 10), 0, dp(c, 10), 0);
+        return b;
+    }
+
+    private static Button baseButton(Context c, String s, int textColor) {
         Button b = new Button(c);
         b.setText(s);
         b.setAllCaps(false);
         b.setTextColor(textColor);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(round(c, fill, 12));
-        b.setMinHeight(dp(c, 40));
-        b.setMinimumHeight(dp(c, 40));
-        b.setPadding(dp(c, 14), 0, dp(c, 14), 0);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        b.setTypeface(face(W_SEMI));
+        b.setMinHeight(dp(c, 44));
+        b.setMinimumHeight(dp(c, 44));
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(dp(c, 16), 0, dp(c, 16), 0);
         b.setGravity(Gravity.CENTER);
         b.setStateListAnimator(null);
+        b.setIncludeFontPadding(false);
         return b;
     }
 
-    /** 이름 첫 글자를 넣은 동그란 아바타. */
+    /** 멤버 표시: 둥근 사각형 안에 이름 첫 글자. */
     static TextView avatar(Context c, Member m, int sizeDp) {
-        TextView a = text(c, m.name.substring(0, 1), 14, 0xFF101413, true);
+        TextView a = text(c, m.name.substring(0, 1), sizeDp * 0.42f, PAPER, W_BOLD);
         a.setGravity(Gravity.CENTER);
-        GradientDrawable d = new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        d.setColor(m.color);
-        a.setBackground(d);
-        a.setWidth(dp(c, sizeDp));
-        a.setHeight(dp(c, sizeDp));
+        a.setBackground(round(c, m.color, sizeDp * 0.32f));
         return a;
     }
 }

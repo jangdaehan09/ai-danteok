@@ -6,6 +6,8 @@ import android.os.Looper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -32,6 +34,15 @@ public class Orchestrator {
     private final AtomicBoolean cancel = new AtomicBoolean(false);
     private volatile boolean busy = false;
     private volatile String status = "";
+    /** 멤버별 지금 상태: asking, volunteer, pass, talk, working, done, error */
+    private final Map<String, String> states = new ConcurrentHashMap<>();
+
+    public String memberState(String id) { return states.get(id); }
+
+    private void setState(Member m, String st) {
+        if (st == null) states.remove(m.id); else states.put(m.id, st);
+        notifyStatus();
+    }
 
     public static synchronized Orchestrator get(Context c) {
         if (instance == null) instance = new Orchestrator(c.getApplicationContext());
@@ -86,7 +97,7 @@ public class Orchestrator {
             boolean ok;
             try {
                 if (svc == null) throw new RelayService.RelayException("접근성 권한이 꺼져 있어요.");
-                setStatus(m.name + " 연결 확인 중…");
+                setStatus(m.name + " 연결 확인 중");
                 result = svc.ask(m, "AI 단톡방 연결 테스트야. '연결됨'이라고만 짧게 답해 줘.", cancel, 90);
                 ok = true;
             } catch (RelayService.RelayException e) {
@@ -120,18 +131,21 @@ public class Orchestrator {
             return;
         }
 
+        states.clear();
         String history = store.recentTranscript(14, 280);
         StringBuilder round = new StringBuilder();
         List<Member> volunteers = new ArrayList<>();
 
         for (Member m : members) {
             if (cancel.get()) break;
-            setStatus(m.name + "에게 물어보는 중…");
+            setStatus(m.name + "에게 물어보는 중");
+            setState(m, "asking");
             String prompt = askPrompt(m, text, history, round.toString());
             String reply;
             try {
                 reply = svc.ask(m, prompt, cancel, 180);
             } catch (RelayService.RelayException e) {
+                setState(m, cancel.get() ? null : "error");
                 if (cancel.get()) break;
                 store.add(ChatStore.SYSTEM, e.getMessage());
                 changed();
@@ -145,13 +159,14 @@ public class Orchestrator {
             changed();
             round.append(m.name).append(": ").append(body.replace('\n', ' ')).append('\n');
             if ("맡을게".equals(tag)) volunteers.add(m);
+            setState(m, "맡을게".equals(tag) ? "volunteer" : "패스".equals(tag) ? "pass" : "talk");
         }
 
         if (cancel.get()) {
             store.add(ChatStore.SYSTEM, "중간에 멈췄어요.");
         } else {
             for (Member v : volunteers) {
-                store.addApproval(v.id, v.name + "이(가) 이 일을 맡겠대요. 시킬까요?", text);
+                store.addApproval(v.id, v.name + josa(v.name) + " 맡겠대요", text);
             }
         }
         changed();
@@ -167,7 +182,8 @@ public class Orchestrator {
             changed();
             return;
         }
-        setStatus(m.name + "이(가) 일하는 중…");
+        setStatus(m.name + josa(m.name) + " 일하는 중");
+        setState(m, "working");
         String prompt = "[AI 단톡방] 사람이 승인했어. 이제 아까 말한 일을 실제로 해 줘: \""
                 + card.task + "\"\n"
                 + "네 앱 안에서 확인이 더 필요하면 평소처럼 물어봐. 끝나면 단톡방에 올릴 수 있게 결과를 짧게 정리해 줘.";
@@ -176,8 +192,10 @@ public class Orchestrator {
             ChatStore.Msg msg = store.add(m.id, stripTag(reply));
             msg.tag = "결과";
             store.update();
+            setState(m, "done");
         } catch (RelayService.RelayException e) {
             store.add(ChatStore.SYSTEM, e.getMessage());
+            setState(m, "error");
         }
         changed();
         svc.openOurApp();
@@ -199,6 +217,13 @@ public class Orchestrator {
         sb.append("- 네가 못 하거나 다른 AI가 더 잘하면 첫 줄에 [패스]라고 쓰고 한 줄만 말해.\n");
         sb.append("- 일이 아니라 그냥 대화면 첫 줄에 [대화]라고 쓰고 단톡방처럼 짧게 답해.");
         return sb.toString();
+    }
+
+    /** 받침이 있으면 "이", 없으면 "가". */
+    static String josa(String name) {
+        char ch = name.charAt(name.length() - 1);
+        if (ch < 0xAC00 || ch > 0xD7A3) return "이(가)";
+        return ((ch - 0xAC00) % 28) == 0 ? "가" : "이";
     }
 
     static String parseTag(String reply) {

@@ -14,8 +14,20 @@ android {
         versionName '0.1'
     }
 
+    buildFeatures { buildConfig true }
+
     buildTypes {
-        release { minifyEnabled false }
+        debug { buildConfigField 'boolean', 'TEST_HOOKS', 'false' }
+        release {
+            minifyEnabled false
+            buildConfigField 'boolean', 'TEST_HOOKS', 'false'
+        }
+        // CI 자동 테스트 전용 빌드: 테스트용 입력을 받아요. 사용자에게 주지 않아요.
+        ciTest {
+            initWith debug
+            buildConfigField 'boolean', 'TEST_HOOKS', 'true'
+            applicationIdSuffix '.ci'
+        }
     }
 
     compileOptions {
