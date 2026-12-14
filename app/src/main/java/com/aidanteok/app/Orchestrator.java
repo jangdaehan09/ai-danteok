@@ -115,9 +115,20 @@ public class Orchestrator {
 
     // ------------------------------------------------------------------
 
+    /** 접근성 설정은 켜졌는데 서비스가 아직 연결 중이면 잠깐 기다려요. */
+    private RelayService waitForService() {
+        RelayService svc = RelayService.get();
+        if (svc != null || !RelayService.isEnabled(app)) return svc;
+        for (int i = 0; i < 40 && svc == null; i++) {
+            try { Thread.sleep(250); } catch (InterruptedException ignored) { }
+            svc = RelayService.get();
+        }
+        return svc;
+    }
+
     private void askRound(String text) {
         ChatStore store = ChatStore.get(app);
-        RelayService svc = RelayService.get();
+        RelayService svc = waitForService();
         if (svc == null) {
             store.add(ChatStore.SYSTEM, "접근성 권한이 꺼져 있어서 AI 앱들에 메시지를 보낼 수 없어요. 설정에서 켜 주세요.");
             changed();
@@ -175,7 +186,7 @@ public class Orchestrator {
 
     private void doTask(ChatStore.Msg card) {
         ChatStore store = ChatStore.get(app);
-        RelayService svc = RelayService.get();
+        RelayService svc = waitForService();
         Member m = Member.byId(card.sender);
         if (svc == null || m == null) {
             store.add(ChatStore.SYSTEM, "접근성 권한이 꺼져 있어서 일을 맡길 수 없어요.");
