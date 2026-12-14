@@ -96,7 +96,7 @@ public class TableView extends View {
 
     @Override
     protected void onMeasure(int w, int h) {
-        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(140 * d));
+        setMeasuredDimension(MeasureSpec.getSize(w), Math.round(128 * d));
     }
 
     // ---- 자리 위치: 쉬는 자세 기준이라 손이 올라가도 누르는 범위는 그대로예요(규칙 01) ----
@@ -114,7 +114,7 @@ public class TableView extends View {
 
         // 1) 책상: 비스듬한 긴 판 + 두께. 뒤에서 앞으로 그려요.
         float left = 16 * s, right = w - 16 * s;
-        float topBack = 14 * s, topFront = 36 * s, skew = 18 * s, thick = 7 * s;
+        float topBack = 12 * s, topFront = 32 * s, skew = 18 * s, thick = 6 * s;
         line.setPathEffect(new CornerPathEffect(8 * s));
         line.setStrokeWidth(sw);
         line.setColor(Ui.MUTED);
@@ -140,52 +140,53 @@ public class TableView extends View {
         c.drawPath(path, line);
         line.setPathEffect(null);
 
-        // 2) 의자 다섯 개
-        float seatTop = 70 * s, rx = 14 * s, ry = 5 * s, legH = 16 * s;
+        // 2) 의자 다섯 개: 책상 앞에 바짝 붙은 둥근 의자. 등받이는 뒤쪽 반원 하나.
+        float seatTop = 64 * s, rx = 15 * s, ry = 5.5f * s, legH = 14 * s;
         for (int i = 0; i < Member.ALL.length; i++) {
             Member m = Member.ALL[i];
             float cx = seatX(i);
             String st = state.get(m.id);
             boolean isReady = Boolean.TRUE.equals(ready.get(m.id));
             boolean hi = "asking".equals(st) || "volunteer".equals(st) || "working".equals(st);
-            int stroke = hi ? m.color : ("error".equals(st) ? Ui.DANGER : Ui.MUTED);
+            int stroke = hi ? m.color : ("error".equals(st) ? Ui.DANGER : (isReady ? Ui.MUTED : 0x66737373));
 
             line.setColor(stroke);
             line.setStrokeWidth(hi ? 1.75f * s : sw);
-            line.setPathEffect(isReady ? null : new DashPathEffect(new float[]{3 * s, 3 * s}, 0));
+            line.setPathEffect(isReady ? null : new DashPathEffect(new float[]{2.5f * s, 3.5f * s}, 0));
 
-            // 손: 의자보다 먼저 그려서 의자 윗면이 손 아래쪽을 가려요.
+            // 등받이: 의자 뒤쪽 반원 (책상 앞면을 가려요)
+            oval.set(cx - rx, seatTop - 18 * s, cx + rx, seatTop + 6 * s);
+            c.drawArc(oval, 180, 180, true, fill);
+            c.drawArc(oval, 180, 180, false, line);
+
+            // 손: 등받이 뒤에서 올라와요. 이게 이 앱의 서명이에요.
             float k = hand.containsKey(m.id) ? hand.get(m.id) : 0f;
             if (k > 0.01f) {
-                float hx = cx + 7 * s;
-                float base = seatTop - 2 * s;
-                float tip = base - 34 * s * k;
-                c.drawLine(hx, base, hx, tip + 4 * s, line);
-                c.drawCircle(hx, tip, 4 * s, fill);
-                c.drawCircle(hx, tip, 4 * s, line);
+                float hx = cx + rx * 0.55f;
+                float base = seatTop - 10 * s;
+                float tip = base - 38 * s * k;
+                c.drawLine(hx, base, hx, tip + 5 * s, line);
+                c.drawCircle(hx, tip, 5 * s, fill);
+                c.drawCircle(hx, tip, 5 * s, line);
             }
 
-            // 등받이
-            oval.set(cx - rx * 0.8f, seatTop - 22 * s, cx + rx * 0.8f, seatTop - 2 * s);
-            c.drawRoundRect(oval, 6 * s, 6 * s, fill);
-            c.drawRoundRect(oval, 6 * s, 6 * s, line);
-            // 다리 기둥
+            // 다리 기둥과 바닥 반원
             c.drawLine(cx - rx, seatTop, cx - rx, seatTop + legH, line);
             c.drawLine(cx + rx, seatTop, cx + rx, seatTop + legH, line);
             oval.set(cx - rx, seatTop + legH - ry, cx + rx, seatTop + legH + ry);
             c.drawArc(oval, 0, 180, false, line);
-            // 앉는 면 (위 타원)
+            // 앉는 면
             oval.set(cx - rx, seatTop - ry, cx + rx, seatTop + ry);
             c.drawOval(oval, fill);
             c.drawOval(oval, line);
 
             // 이름과 상태 한 마디
             name.setColor(isReady ? Ui.INK : Ui.MUTED);
-            c.drawText(m.name, cx, seatTop + legH + 22 * s, name);
+            c.drawText(m.name, cx, seatTop + legH + 24 * s, name);
             String word = word(st, isReady);
             if (word != null) {
                 note.setColor(hi ? m.color : ("error".equals(st) ? Ui.DANGER : Ui.MUTED));
-                c.drawText(word, cx, seatTop + legH + 38 * s, note);
+                c.drawText(word, cx, seatTop + legH + 40 * s, note);
             }
         }
         line.setPathEffect(null);

@@ -169,6 +169,12 @@ public class SettingsActivity extends Activity {
 
         if (m.connected(this)) {
             Switch sw = new Switch(this);
+            android.content.res.ColorStateList thumb = new android.content.res.ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}}, new int[]{Ui.INK, 0xFFD4D4D4});
+            android.content.res.ColorStateList track = new android.content.res.ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}}, new int[]{0x66171717, 0x33171717});
+            sw.setThumbTintList(thumb);
+            sw.setTrackTintList(track);
             sw.setChecked(m.enabled(this));
             sw.setContentDescription(m.name + " 단톡방 참여");
             sw.setOnCheckedChangeListener((b, checked) -> m.setEnabled(this, checked));
@@ -179,7 +185,10 @@ public class SettingsActivity extends Activity {
         LinearLayout btns = new LinearLayout(this);
         btns.setPadding(Ui.dp(this, 52), 0, 0, 0);
         String connectLabel = learning ? "연결 취소" : (m.connected(this) ? "다시 연결" : "연결하기");
-        Button connect = m.connected(this) || learning ? Ui.secondary(this, connectLabel) : Ui.primary(this, connectLabel);
+        // 주 버튼은 화면에 하나만: 아직 연결 안 된 첫 멤버에게만 줘요.
+        Member next = null;
+        for (Member x : Member.ALL) if (!x.connected(this)) { next = x; break; }
+        Button connect = (!learning && next == m) ? Ui.primary(this, connectLabel) : Ui.secondary(this, connectLabel);
         connect.setEnabled(accessOn);
         if (!accessOn) connect.setAlpha(0.4f);
         connect.setOnClickListener(v -> onConnect(m, learning));
