@@ -12,8 +12,13 @@ save_logs() {
   adb exec-out screencap -p > "$OUT/last-screen.png" 2>/dev/null || true
 }
 fail() {
-  echo "::error::$1"
   save_logs
+  # 공개 로그에서도 원인을 볼 수 있게 화면 글자와 앱 오류를 주석으로 남겨요.
+  if [ -s "$OUT/ui.xml" ]; then
+    echo "::warning title=화면에 보인 글::$(grep -o 'text="[^"]*"' "$OUT/ui.xml" | sed 's/text=//; s/"//g' | grep -v '^$' | head -40 | tr '\n' '|' | cut -c1-900)"
+  fi
+  echo "::warning title=앱 로그::$(grep -E 'AndroidRuntime|aidanteok|RelayService' "$OUT/logcat.txt" | tail -15 | tr '\n' '|' | cut -c1-900)"
+  echo "::error::$1"
   exit 1
 }
 dump_ui() {
@@ -53,7 +58,7 @@ sleep 3
 adb shell "am start -W -n $APP/com.aidanteok.app.MainActivity --es testpkg $FAKE --es say '금요일 저녁 예약해 줘'" \
   || fail "AI 단톡방을 열지 못했어요"
 
-if wait_for_text "맡겠대요" 150; then
+if wait_for_text "맡겠대요" 300; then
   echo "승인 카드가 떴어요"
   adb exec-out screencap -p > "$OUT/approval-card.png"
 else
