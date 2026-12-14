@@ -5,6 +5,8 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.graphics.text.LineBreakConfig;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -86,8 +88,13 @@ final class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(face(weight));
-        t.setLineSpacing(0, 1.2f);
+        // 한글은 글자가 네모를 꽉 채워서 줄 간격을 조금 넉넉하게 둬요.
+        t.setLineSpacing(0, sp >= 18 ? 1.25f : 1.4f);
         t.setIncludeFontPadding(false);
+        // 단어 중간에서 줄이 바뀌지 않게 (CSS의 keep-all과 같아요).
+        if (Build.VERSION.SDK_INT >= 33) {
+            t.setLineBreakWordStyle(LineBreakConfig.LINE_BREAK_WORD_STYLE_PHRASE);
+        }
         return t;
     }
 
@@ -100,14 +107,14 @@ final class Ui {
     /** 주 버튼: 잉크로 채움. */
     static Button primary(Context c, String s) {
         Button b = baseButton(c, s, PAPER);
-        pressable(b, INK, 0, 12);
+        pressable(b, INK, 0, 10);
         return b;
     }
 
     /** 보조 버튼: 테두리만. */
     static Button secondary(Context c, String s) {
         Button b = baseButton(c, s, INK);
-        pressable(b, PAPER, RULE, 12);
+        pressable(b, PAPER, RULE, 10);
         return b;
     }
 
@@ -138,9 +145,9 @@ final class Ui {
         return b;
     }
 
-    /** 멤버 표시: 둥근 사각형 안에 이름 첫 글자. */
+    /** 멤버 표시: 둥근 사각형 안에 멤버마다 다른 한 글자. ("클릭"과 "클로드 듀엣"이 둘 다 "클"이 되지 않게) */
     static TextView avatar(Context c, Member m, int sizeDp) {
-        TextView a = text(c, m.name.substring(0, 1), sizeDp * 0.42f, PAPER, W_BOLD);
+        TextView a = text(c, m.mark, sizeDp * 0.42f, PAPER, W_BOLD);
         a.setGravity(Gravity.CENTER);
         a.setBackground(round(c, m.color, sizeDp * 0.32f));
         return a;

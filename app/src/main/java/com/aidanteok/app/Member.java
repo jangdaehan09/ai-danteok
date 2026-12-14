@@ -8,19 +8,22 @@ public class Member {
     public final String id;
     public final String name;
     public final int color;
+    /** 아바타에 쓰는 한 글자. 멤버끼리 겹치지 않아요. */
+    public final String mark;
 
-    Member(String id, String name, int color) {
+    Member(String id, String name, String mark, int color) {
         this.id = id;
         this.name = name;
+        this.mark = mark;
         this.color = color;
     }
 
     public static final Member[] ALL = {
-            new Member("pickle", "피클", 0xFF5E9A24),
-            new Member("muse", "뮤즈", 0xFF7C55CF),
-            new Member("clicky", "클릭", 0xFF1688C9),
-            new Member("duet", "클로드 듀엣", 0xFFD06B21),
-            new Member("dot", "지피티 닷", 0xFF0E8F78),
+            new Member("pickle", "피클", "피", 0xFF5E9A24),
+            new Member("muse", "뮤즈", "뮤", 0xFF7C55CF),
+            new Member("clicky", "클릭", "클", 0xFF1688C9),
+            new Member("duet", "클로드 듀엣", "듀", 0xFFD06B21),
+            new Member("dot", "지피티 닷", "닷", 0xFF0E8F78),
     };
 
     public static Member byId(String id) {

@@ -2,7 +2,7 @@ name: APK 빌드
 
 on:
   push:
-    branches: [ main ]
+    branches: [ '**' ]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -23,16 +24,52 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: APK 만들기
-        run: gradle assembleDebug --no-daemon
+      - name: APK 만들기 (debug + ciTest + fakeai)
+        run: gradle assembleDebug assembleCiTest --no-daemon
+
+      - name: 사용자용 debug APK는 TEST_HOOKS가 꺼져 있는지 확인
+        run: |
+          f=app/build/generated/source/buildConfig/debug/com/aidanteok/app/BuildConfig.java
+          cat "$f"
+          grep -q 'TEST_HOOKS = false' "$f"
+          grep -q 'TEST_HOOKS = true' app/build/generated/source/buildConfig/ciTest/com/aidanteok/app/BuildConfig.java
+
+      - name: KVM 켜기
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 에뮬레이터 테스트
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/emulator-test.sh
+
+      - name: 스크린샷·로그 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-test
+          path: screenshots/
+          if-no-files-found: ignore
 
       - name: 이름 바꾸기
         run: cp app/build/outputs/apk/debug/app-debug.apk ai-danteok.apk
 
-      - name: 릴리스에 올리기 (폰에서 바로 받기용)
+      - name: 릴리스에 올리기 (테스트 통과한 main만)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: AI 단톡방 빌드 ${{ github.run_number }}
-          files: ai-danteok.apk
+          files: |
+            ai-danteok.apk
+            screenshots/demo.png
+            screenshots/settings.png
+            screenshots/approval-card.png
           make_latest: true

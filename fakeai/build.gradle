@@ -1,0 +1,22 @@
+plugins {
+    id 'com.android.application'
+}
+
+// CI 에뮬레이터 테스트 전용 가짜 AI 앱. 사용자에게 주지 않아요.
+android {
+    namespace 'com.aidanteok.fakeai'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.aidanteok.fakeai'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

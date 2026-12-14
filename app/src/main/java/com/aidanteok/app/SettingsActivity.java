@@ -85,7 +85,7 @@ public class SettingsActivity extends Activity {
             btns.addView(open, p1);
             btns.addView(info, p2);
             acc.addView(spaced(btns, 14));
-            body.addView(spaced(acc, 10));
+            body.addView(spaced(acc, 12));
         }
 
         // ---- 2. AI 앱 연결 ----
@@ -96,7 +96,7 @@ public class SettingsActivity extends Activity {
         body.addView(spaced(Ui.text(this,
                 "연결하기를 누른 뒤 그 AI 앱에서 대화 화면을 열고 아무 말이나 한 번 보내면 돼요. "
                         + "그 뒤로는 그 앱을 같은 대화 화면에 그대로 두세요.",
-                14, Ui.SLATE, Ui.W_REGULAR), 6));
+                14, Ui.SLATE, Ui.W_REGULAR), 8));
 
         RelayService svc = RelayService.get();
         String learning = svc == null ? null : svc.learningMemberId();
@@ -108,7 +108,7 @@ public class SettingsActivity extends Activity {
                 View r = new View(this);
                 r.setBackgroundColor(Ui.RULE);
                 LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1);
-                rl.leftMargin = Ui.dp(this, 70);
+                rl.leftMargin = Ui.dp(this, 68);
                 list.addView(r, rl);
             }
             list.addView(memberRow(m, on, m.id.equals(learning)));
@@ -131,7 +131,7 @@ public class SettingsActivity extends Activity {
         TextView t = Ui.text(this, title, 17, Ui.INK, Ui.W_BOLD);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tp.leftMargin = Ui.dp(this, 10);
+        tp.leftMargin = Ui.dp(this, 12);
         r.addView(t, tp);
         return r;
     }
@@ -139,13 +139,13 @@ public class SettingsActivity extends Activity {
     private View memberRow(Member m, boolean accessOn, boolean learning) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14));
+        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16));
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 42));
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40));
         ap.rightMargin = Ui.dp(this, 12);
-        top.addView(Ui.avatar(this, m, 42), ap);
+        top.addView(Ui.avatar(this, m, 40), ap);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -163,7 +163,7 @@ public class SettingsActivity extends Activity {
         TextView stv = Ui.text(this, st, 13, stColor, Ui.W_REGULAR);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sp.topMargin = Ui.dp(this, 3);
+        sp.topMargin = Ui.dp(this, 4);
         col.addView(stv, sp);
         top.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
@@ -177,7 +177,7 @@ public class SettingsActivity extends Activity {
         row.addView(top);
 
         LinearLayout btns = new LinearLayout(this);
-        btns.setPadding(Ui.dp(this, 54), 0, 0, 0);
+        btns.setPadding(Ui.dp(this, 52), 0, 0, 0);
         String connectLabel = learning ? "연결 취소" : (m.connected(this) ? "다시 연결" : "연결하기");
         Button connect = m.connected(this) || learning ? Ui.secondary(this, connectLabel) : Ui.primary(this, connectLabel);
         connect.setEnabled(accessOn);
@@ -192,12 +192,12 @@ public class SettingsActivity extends Activity {
             test.setOnClickListener(v -> onTest(m));
             LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 40));
-            p2.leftMargin = Ui.dp(this, 6);
+            p2.leftMargin = Ui.dp(this, 8);
             btns.addView(test, p2);
         }
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.dp(this, 10);
+        bl.topMargin = Ui.dp(this, 12);
         row.addView(btns, bl);
         return row;
     }
@@ -214,7 +214,7 @@ public class SettingsActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(m.name + " 연결하기")
                 .setMessage("홈으로 나가서 " + m.name + " 앱을 열고, 단톡방에 쓸 대화 화면에서 \"연결 테스트\"라고 보내 주세요.\n\n"
-                        + "'연결 완료' 알림이 뜨면 이 앱으로 돌아오면 돼요.")
+                        + "'연결됐어요' 알림이 뜨면 이 앱으로 돌아오면 돼요.")
                 .setPositiveButton("홈으로 가기", (d, i) -> {
                     Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
                     home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -248,7 +248,7 @@ public class SettingsActivity extends Activity {
     private LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(Ui.outline(this, Ui.PAPER, Ui.RULE, 18));
+        c.setBackground(Ui.outline(this, Ui.PAPER, Ui.RULE, 16));
         c.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
         return c;
     }

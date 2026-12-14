@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AiDanteok"
 include ':app'
+include ':fakeai'   // CI 에뮬레이터 테스트용 가짜 AI 앱

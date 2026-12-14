@@ -135,7 +135,7 @@ public class RelayService extends AccessibilityService {
             m.saveConnection(this, pkg, input == null ? m.inputId(this) : input.getViewIdResourceName(),
                     src.getViewIdResourceName(), desc, x, y);
             learnMemberId = null;
-            toast(m.name + " 연결 완료! 이제 AI 단톡방으로 돌아가세요.");
+            toast(m.name + " 연결됐어요. AI 단톡방으로 돌아오세요.");
         }
     }
 

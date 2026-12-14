@@ -24,15 +24,17 @@ final class TestHooks {
         s.update();
     }
 
+    /**
+     * 가짜 AI 앱 하나에 뮤즈만 연결해요. 두 멤버를 같은 앱에 연결하면 두 번째 멤버의 답이
+     * 첫 번째와 글자까지 같아서 "새로 생긴 글"로 읽히지 않아요.
+     */
     static void connectAllTo(Context c, String pkg) {
+        ChatStore.get(c).clear();
         for (Member m : Member.ALL) {
             m.clearConnection(c);
             m.setEnabled(c, false);
         }
-        Member dot = Member.byId("dot");
         Member muse = Member.byId("muse");
-        dot.saveConnection(c, pkg, null, null, null, -1f, -1f);
-        dot.setEnabled(c, true);
         muse.saveConnection(c, pkg, null, null, null, -1f, -1f);
         muse.setEnabled(c, true);
     }

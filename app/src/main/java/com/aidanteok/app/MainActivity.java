@@ -3,7 +3,6 @@ package com.aidanteok.app;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -71,7 +70,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
 
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        titleRow.setPadding(Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 8), 0);
+        titleRow.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 8), 0);
         TextView title = Ui.text(this, "AI 단톡방", 22, Ui.INK, Ui.W_BOLD);
         titleRow.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button settings = Ui.quiet(this, "멤버 연결", Ui.INK);
@@ -81,7 +80,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
 
         // ---- 자리 배치: 다섯 AI ----
         LinearLayout seats = new LinearLayout(this);
-        seats.setPadding(Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 12));
+        seats.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12));
         for (Member m : Member.ALL) {
             seats.addView(seat(m), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         }
@@ -90,7 +89,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
         // ---- 진행 상태 한 줄 ----
         statusRow = new LinearLayout(this);
         statusRow.setGravity(Gravity.CENTER_VERTICAL);
-        statusRow.setPadding(Ui.dp(this, 20), 0, Ui.dp(this, 8), Ui.dp(this, 6));
+        statusRow.setPadding(Ui.dp(this, 20), 0, Ui.dp(this, 8), Ui.dp(this, 8));
         statusText = Ui.text(this, "", 13, Ui.SLATE, Ui.W_SEMI);
         statusRow.addView(statusText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         stopBtn = Ui.quiet(this, "멈추기", Ui.DANGER);
@@ -128,16 +127,16 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setMaxLines(5);
-        input.setMinHeight(Ui.dp(this, 46));
-        input.setBackground(Ui.round(this, Ui.FIELD, 23));
-        input.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
+        input.setMinHeight(Ui.dp(this, 48));
+        input.setBackground(Ui.round(this, Ui.FIELD, 24));
+        input.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
         bar.addView(input, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button send = Ui.primary(this, "보내기");
         send.setOnClickListener(v -> send());
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 46));
+                ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
         bp.leftMargin = Ui.dp(this, 8);
-        send.setBackground(Ui.round(this, Ui.INK, 23));
+        Ui.pressable(send, Ui.INK, 0, 24);
         bar.addView(send, bp);
         View topRule = new View(this);
         topRule.setBackgroundColor(Ui.RULE);
@@ -155,18 +154,19 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
         FrameLayout frame = new FrameLayout(this);
         View ring = new View(this);
         GradientDrawable rd = Ui.round(this, 0x00000000, 18);
-        rd.setStroke(Ui.dp(this, 2.5f), m.color);
+        rd.setStroke(Ui.dp(this, 2), m.color);
         ring.setBackground(rd);
         ring.setVisibility(View.INVISIBLE);
-        frame.addView(ring, new FrameLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 54)));
+        frame.addView(ring, new FrameLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
         TextView av = Ui.avatar(this, m, 44);
         FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.CENTER);
         frame.addView(av, ap);
-        s.addView(frame, new LinearLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 54)));
+        s.addView(frame, new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
 
         TextView name = Ui.text(this, m.name, 12, Ui.INK, Ui.W_SEMI);
         name.setGravity(Gravity.CENTER);
         name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         np.topMargin = Ui.dp(this, 4);
@@ -250,8 +250,9 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
             ring.setVisibility(active || raised ? View.VISIBLE : View.INVISIBLE);
             ObjectAnimator p = pulses.get(m.id);
             if (active && p == null) {
-                p = ObjectAnimator.ofFloat(ring, View.ALPHA, 1f, 0.25f);
-                p.setDuration(700);
+                // 실제로 읽거나 일하는 동안에만 천천히 깜빡여요.
+                p = ObjectAnimator.ofFloat(ring, View.ALPHA, 1f, 0.35f);
+                p.setDuration(900);
                 p.setRepeatMode(ValueAnimator.REVERSE);
                 p.setRepeatCount(ValueAnimator.INFINITE);
                 if (ValueAnimator.areAnimatorsEnabled()) p.start();
@@ -293,8 +294,8 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
             Button go = Ui.primary(this, "AI 앱 연결하기");
             go.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 46));
-            gp.topMargin = Ui.dp(this, 18);
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48));
+            gp.topMargin = Ui.dp(this, 20);
             box.addView(go, gp);
         } else {
             box.addView(Ui.text(this, "무엇이든 말해 보세요", 18, Ui.INK, Ui.W_BOLD));
@@ -309,7 +310,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
     private View row(ChatStore.Msg msg) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 14);
+        lp.topMargin = Ui.dp(this, 16);
 
         if (ChatStore.SYSTEM.equals(msg.sender)) {
             TextView t = Ui.text(this, msg.text, 13, Ui.SLATE, Ui.W_REGULAR);
@@ -323,7 +324,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
             FrameLayout f = new FrameLayout(this);
             TextView b = Ui.text(this, msg.text, 16, Ui.PAPER, Ui.W_REGULAR);
             b.setBackground(Ui.bubble(this, Ui.INK, 0, true));
-            b.setPadding(Ui.dp(this, 14), Ui.dp(this, 11), Ui.dp(this, 14), Ui.dp(this, 11));
+            b.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
             b.setMaxWidth(Ui.dp(this, 280));
             b.setTextIsSelectable(true);
             f.addView(b, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -339,7 +340,7 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
         if (mem != null) {
             TextView av = Ui.avatar(this, mem, 32);
             LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32));
-            ap.rightMargin = Ui.dp(this, 10);
+            ap.rightMargin = Ui.dp(this, 12);
             r.addView(av, ap);
         }
         LinearLayout col = new LinearLayout(this);
@@ -353,21 +354,21 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
             TextView chip = Ui.text(this, tagLabel, 12, Ui.SLATE, Ui.W_REGULAR);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cp.leftMargin = Ui.dp(this, 6);
+            cp.leftMargin = Ui.dp(this, 8);
             nameRow.addView(chip, cp);
         }
         col.addView(nameRow);
 
         LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bl.topMargin = Ui.dp(this, 5);
+        bl.topMargin = Ui.dp(this, 4);
         if (ChatStore.KIND_APPROVAL.equals(msg.kind)) {
             col.addView(approvalCard(msg, color), new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         } else {
             TextView b = Ui.text(this, msg.text, 16, Ui.INK, Ui.W_REGULAR);
             b.setBackground(Ui.bubble(this, Ui.PAPER, Ui.RULE, false));
-            b.setPadding(Ui.dp(this, 14), Ui.dp(this, 11), Ui.dp(this, 14), Ui.dp(this, 11));
+            b.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
             b.setMaxWidth(Ui.dp(this, 280));
             b.setTextIsSelectable(true);
             col.addView(b, bl);
@@ -386,30 +387,24 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
         }
     }
 
+    /** 승인 카드. 색은 이미 위의 이름과 아바타가 말해 주니까 카드 자체는 조용하게 둬요. */
     private View approvalCard(ChatStore.Msg msg, int color) {
-        LinearLayout outer = new LinearLayout(this);
-        outer.setBackground(Ui.outline(this, Ui.PAPER, Ui.RULE, 16));
-        outer.setPadding(0, 0, 0, 0);
-        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ol.topMargin = Ui.dp(this, 5);
-        ol.rightMargin = Ui.dp(this, 12);
-        outer.setLayoutParams(ol);
-
-        View band = new View(this);
-        band.setBackground(Ui.round(this, color, 2));
-        LinearLayout.LayoutParams bandLp = new LinearLayout.LayoutParams(Ui.dp(this, 4), ViewGroup.LayoutParams.MATCH_PARENT);
-        bandLp.setMargins(Ui.dp(this, 10), Ui.dp(this, 14), 0, Ui.dp(this, 14));
-        outer.addView(band, bandLp);
-
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-        outer.addView(card, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        card.setBackground(Ui.outline(this, Ui.PAPER, Ui.RULE, 16));
+        card.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ol.topMargin = Ui.dp(this, 4);
+        ol.rightMargin = Ui.dp(this, 12);
+        card.setLayoutParams(ol);
 
-        card.addView(Ui.text(this, msg.text, 17, Ui.INK, Ui.W_BOLD));
-        TextView task = Ui.text(this, "“" + msg.task + "”", 15, Ui.SLATE, Ui.W_REGULAR);
-        card.addView(spaced(task, 6));
+        card.addView(Ui.text(this, msg.text, 16, Ui.INK, Ui.W_BOLD));
+        // 맡길 일: 사람이 한 말 그대로를 옅은 칸 안에 보여 줘요.
+        TextView task = Ui.text(this, msg.task, 15, Ui.INK, Ui.W_REGULAR);
+        task.setBackground(Ui.round(this, Ui.FIELD, 8));
+        task.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        card.addView(spaced(task, 8));
 
         if (ChatStore.STATE_PENDING.equals(msg.state)) {
             LinearLayout btns = new LinearLayout(this);
@@ -422,14 +417,14 @@ public class MainActivity extends Activity implements Orchestrator.Listener {
             p2.leftMargin = Ui.dp(this, 8);
             btns.addView(ok, p1);
             btns.addView(no, p2);
-            card.addView(spaced(btns, 14));
+            card.addView(spaced(btns, 16));
         } else {
             boolean approved = ChatStore.STATE_APPROVED.equals(msg.state);
             TextView st = Ui.text(this, approved ? "승인했어요" : "거절했어요", 14,
-                    approved ? Ui.INK : Ui.SLATE, Ui.W_SEMI);
-            card.addView(spaced(st, 10));
+                    approved ? color : Ui.SLATE, Ui.W_SEMI);
+            card.addView(spaced(st, 12));
         }
-        return outer;
+        return card;
     }
 
     private View spaced(View v, int topDp) {
