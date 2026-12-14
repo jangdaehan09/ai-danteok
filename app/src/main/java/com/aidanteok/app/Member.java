@@ -19,11 +19,11 @@ public class Member {
     }
 
     public static final Member[] ALL = {
-            new Member("pickle", "피클", "피", 0xFF5E9A24),
-            new Member("muse", "뮤즈", "뮤", 0xFF7C55CF),
-            new Member("clicky", "클릭", "클", 0xFF1688C9),
-            new Member("duet", "클로드 듀엣", "듀", 0xFFD06B21),
-            new Member("dot", "지피티 닷", "닷", 0xFF0E8F78),
+            new Member("pickle", "피클", "피", 0xFF4A7D1C),
+            new Member("muse", "뮤즈", "뮤", 0xFF6B46C1),
+            new Member("clicky", "클릭", "클", 0xFF12709F),
+            new Member("duet", "클로드 듀엣", "듀", 0xFFB5581A),
+            new Member("dot", "지피티 닷", "닷", 0xFF0B7A66),
     };
 
     public static Member byId(String id) {

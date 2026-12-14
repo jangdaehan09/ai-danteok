@@ -14,17 +14,24 @@ import android.widget.Button;
 import android.widget.TextView;
 
 /**
- * 디자인 원칙: 사람 쪽(내 말풍선, 버튼, 글자)은 잉크 한 색, AI 쪽만 각자의 색을 가져요.
- * 그래서 화면에서 색이 보이면 그건 항상 "어느 AI인지"를 뜻해요.
+ * 방향 (Unslop 다섯 줄)
+ * - 제품: 내 폰의 AI 앱 다섯 개를 한 방에 모아 말을 걸고, 손 든 AI에게만 일을 맡기는 단톡방.
+ * - 성격: 차분함, 정확함, 살짝 장난기.
+ * - 세계: 교실 조회 시간. 긴 책상, 의자 다섯, 손 들기. 연필 같은 회색.
+ * - 순간: 위쪽 자리표 그림(Hairline식 선 그림)과 승인 카드. 색은 여기에만 들어가요.
+ * - 서명: 손 든 표시. 자리표와 메시지 이름 옆에만 써요.
+ *
+ * 크롬은 graphite 회색 단계 하나와 잉크 한 색만 써요. 멤버 색은 "누구인지"를 말할 때만 나와요.
  */
 final class Ui {
-    static final int FOG = 0xFFECEFF3;      // 바탕
+    static final int FOG = 0xFFFAFAFA;      // 바탕
     static final int PAPER = 0xFFFFFFFF;    // 말풍선, 카드
-    static final int INK = 0xFF18202C;      // 글자, 내 말풍선, 주 버튼
-    static final int SLATE = 0xFF677285;    // 보조 글자
-    static final int RULE = 0xFFD9DEE6;     // 구분선
-    static final int FIELD = 0xFFF3F5F8;    // 입력칸
-    static final int DANGER = 0xFFC83C3C;
+    static final int INK = 0xFF171717;      // 본문 글자, 내 말풍선, 주 버튼
+    static final int SLATE = 0xFF525252;    // 보조 글자
+    static final int MUTED = 0xFF737373;    // 흐린 글자, 선 그림
+    static final int RULE = 0x14171717;     // 머리카락 선 (본문 색 8%)
+    static final int FIELD = 0xFFF4F4F5;    // 입력칸, 올라온 면
+    static final int DANGER = 0xFFDC2626;
 
     private static Typeface regular, semibold, bold;
 
@@ -71,7 +78,7 @@ final class Ui {
 
     /** 말풍선: 말한 쪽 위 모서리만 작게 깎아요. */
     static GradientDrawable bubble(Context c, int fill, int stroke, boolean mine) {
-        float big = dp(c, 18), small = dp(c, 5);
+        float big = dp(c, 16), small = dp(c, 4);
         GradientDrawable d = new GradientDrawable();
         d.setColor(fill);
         if (stroke != 0) d.setStroke(dp(c, 1), stroke);
@@ -134,6 +141,7 @@ final class Ui {
         b.setTextColor(textColor);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         b.setTypeface(face(W_SEMI));
+        b.setLetterSpacing(0f);
         b.setMinHeight(dp(c, 44));
         b.setMinimumHeight(dp(c, 44));
         b.setMinWidth(0);
@@ -145,11 +153,15 @@ final class Ui {
         return b;
     }
 
-    /** 멤버 표시: 둥근 사각형 안에 멤버마다 다른 한 글자. ("클릭"과 "클로드 듀엣"이 둘 다 "클"이 되지 않게) */
+    /** 멤버 표시: 조용한 회색 원 안에 멤버 색 글자 하나. 색은 "누구인지"만 말해요. */
     static TextView avatar(Context c, Member m, int sizeDp) {
-        TextView a = text(c, m.mark, sizeDp * 0.42f, PAPER, W_BOLD);
+        TextView a = text(c, m.mark, sizeDp * 0.44f, m.color, W_BOLD);
         a.setGravity(Gravity.CENTER);
-        a.setBackground(round(c, m.color, sizeDp * 0.32f));
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(FIELD);
+        a.setBackground(d);
+        a.setContentDescription(m.name);
         return a;
     }
 }
