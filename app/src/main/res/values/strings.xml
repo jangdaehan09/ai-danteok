@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">단톡방에 쓴 메시지를 피클, 뮤즈, 클릭, 클로드 듀엣, 지피티 닷 앱에 대신 보내고 답을 읽어 와요. 내가 단톡방에서 보낸 메시지와 승인한 일에만 움직여요.</string>
+</resources>
